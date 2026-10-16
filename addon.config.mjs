@@ -10,7 +10,7 @@ const addonConfig = {
     banner: 'Assets/banner.png',
     libraryLogo: '',
     tags: ['PulseSync'],
-    dependencies: ['31c62ba2-b6f6-4ba7-934e-39146eccfe69'],
+    dependencies: ['8293b9bc-8e13-4be6-aa8d-f897b2692771'],
     allowedUrls: [],
     supportedVersions: ['>=5.75.0'],
 }
