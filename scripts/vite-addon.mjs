@@ -28,8 +28,8 @@ export function createAddonConfig(part, config, mode) {
         plugins: [{
             name: 'package-colorize-addon',
             async closeBundle() {
-                await fs.cp(path.join(packageDir, 'addon'), outDir, { recursive: true })
                 await fs.unlink(path.join(outDir, 'script.js'))
+                await fs.cp(path.join(packageDir, 'addon'), outDir, { recursive: true })
                 const { directoryName, ...metadata } = config
                 metadata.css = 'script.css'
                 await fs.writeFile(path.join(outDir, 'metadata.json'), JSON.stringify(metadata, null, 4) + '\n')

@@ -163,7 +163,13 @@
 
 :is(.ym-dark-theme, .ym-light-theme) :is(button, [role='button']):is(:disabled, [disabled], [aria-disabled='true']),
 :is(.ym-dark-theme, .ym-light-theme) :is(button, [role='button']):is(:disabled, [disabled], [aria-disabled='true']) :is(svg, use, path) {
-    color: var(--ym-controls-color-secondary-text-disabled) !important;
+    color: var(--color-dark-5) !important;
+}
+
+:is(.ym-dark-theme, .ym-light-theme) :is(button, [role='button']):not(:disabled):not([disabled]):not([aria-disabled='true']) :is([class*='ShuffleButton_shuffleIcon_disabled__'], [class*='RepeatButton_repeatIcon_disabled__'], [class*='ShuffleButton_shuffleIcon_off__'], [class*='RepeatButton_repeatIcon_none__']),
+:is(.ym-dark-theme, .ym-light-theme) :is(button, [role='button']):not(:disabled):not([disabled]):not([aria-disabled='true'])[data-disabled='true'] :is(svg, use, path),
+:is(.ym-dark-theme, .ym-light-theme) :is(button, [role='button']):not(:disabled):not([disabled]):not([aria-disabled='true']) :is([class*='ShuffleButton_shuffleIcon_disabled__'], [class*='RepeatButton_repeatIcon_disabled__'], [class*='ShuffleButton_shuffleIcon_off__'], [class*='RepeatButton_repeatIcon_none__']) :is(use, path) {
+    color: var(--color-dark-5) !important;
 }
 
 :is(button, [role='button']):is([class*='VibePlayerControls_withYellowPlayButton'], [class*='VibePlayerControls_playButton__'], [class*='VibePlayerControls_skipButton']) {
@@ -295,7 +301,8 @@
 
 html.colorize-new-wave-page [class*='CommonLayout_root']>aside[data-test-id='NAVBAR'] {
     grid-row: auto !important;
-
+    height: calc(100dvh - 4vh) !important;
+    max-height: calc(100dvh - 4vh) !important;
     margin-block-end: 1vh !important;
 }
 
@@ -304,4 +311,70 @@ html.colorize-new-wave-page [class*='CommonLayout_root']>aside[data-test-id='NAV
         height: calc(100dvh - 5.5vh) !important;
         max-height: calc(100dvh - 5.5vh) !important;
     }
+}
+
+/* Keep menu rows and their icons on the same palette. */
+html:root :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']):not(:disabled, [disabled], [aria-disabled='true']) {
+    color: var(--color-light-10) !important;
+    background-color: transparent !important;
+}
+
+html:root :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']):not(:disabled, [disabled], [aria-disabled='true']):is(:hover, :focus-visible, [aria-expanded='true'], [data-open]) {
+    background-color: var(--ym-surface-color-primary-enabled-list) !important;
+}
+
+html:root :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']):not(:disabled):not([disabled]):not([aria-disabled='true']) :is(svg, use, path) {
+    color: inherit !important;
+}
+
+/* Track details use the same surface for play, like and menu actions. */
+html:root [class*='TrackModalControls_root__'] :is([data-test-id='LIKE_BUTTON'], [class*='LikeButton_root__'], [class*='TrackModalControls_menuButton__'], [class*='PlayButton_root__']):not(:disabled) {
+    --button-color: var(--color-light-10-1) !important;
+    background-color: var(--color-light-10-1) !important;
+}
+
+html:root [class*='TrackModalControls_root__'] :is([data-test-id='LIKE_BUTTON'], [class*='LikeButton_root__'], [class*='TrackModalControls_menuButton__'], [class*='PlayButton_root__']):not(:disabled):is(:hover, :focus-visible, [data-open]) {
+    --button-color: var(--color-light-10-2) !important;
+    background-color: var(--color-light-10-2) !important;
+}
+
+/* Align the native wave status badges and reserve space only for a mounted dev button. */
+html.colorize-new-wave-page [class*='MainPage_betaSlot_newVibe__'] {
+    inset-inline-end: 12px;
+    background: transparent !important;
+    align-items: center;
+}
+
+html.colorize-new-wave-page:has([class*='DevPanel_root__']:not([hidden], [aria-hidden='true']) > button:not([hidden], [aria-hidden='true'])) [class*='MainPage_betaSlot_newVibe__'] {
+    inset-inline-end: calc(12px + 3rem);
+}
+
+html.colorize-new-wave-page [class*='MainPage_betaSlot_newVibe__'] [data-test-id='RELEASE_NOTES_BUTTON'] {
+    anchor-name: --colorize-wave-beta;
+}
+
+html.colorize-new-wave-page [class*='DevPanel_root__']:not([hidden], [aria-hidden='true']) {
+    position: fixed !important;
+    position-anchor: --colorize-wave-beta;
+    inset-inline-start: calc(anchor(right, calc(100vw - 48px)) + 6px) !important;
+    inset-inline-end: auto !important;
+    inset-block-start: anchor(center, calc(100dvh - 24px)) !important;
+    inset-block-end: auto !important;
+    translate: 0 -50%;
+    height: anchor-size(height, 26px);
+}
+
+html.colorize-new-wave-page :is([class*='MainPage_beta__'], .PulseSync_waveWasapiButton, [class*='DevPanel_root__'] > button) {
+    background: var(--color-dark-6-8) !important;
+    color: var(--color-light-10) !important;
+    border-radius: 999px;
+}
+
+html.colorize-new-wave-page [class*='DevPanel_root__'] > button {
+    height: 100% !important;
+    padding-block: 0 !important;
+    padding-inline: 8px;
+    font-family: var(--ym-font-text);
+    font-size: var(--ym-font-size-label-s);
+    font-weight: var(--ym-font-weight-medium);
 }

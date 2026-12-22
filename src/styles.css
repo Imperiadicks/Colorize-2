@@ -53,14 +53,7 @@ html.colorize-new-wave-page [class*='CommonLayout_root'] > [class*='Content_root
     max-height: calc(100dvh - 4vh) !important;
     margin-block-start: 0 !important;
     margin-block-end: 1vh !important;
-    border-radius: 13px;
-}
-
-html.colorize-new-wave-page [class*='CommonLayout_root'] > aside {
-    height: calc(100vh - 1vh - 10px) !important;
-    height: calc(100dvh - 4vh - 10px) !important;
-    max-height: calc(100vh - 1vh - 10px) !important;
-    max-height: calc(100dvh - 4vh - 10px) !important;
+    border-radius: var(--colorize-wave-radius) !important;
 }
 
 @media (max-height: 750px) {
@@ -69,10 +62,6 @@ html.colorize-new-wave-page [class*='CommonLayout_root'] > aside {
         height: calc(100dvh - 5.5vh) !important;
     }
 
-    html.colorize-new-wave-page [class*='CommonLayout_root'] > aside {
-        height: calc(100dvh - 5.5vh - 10px) !important;
-        max-height: calc(100dvh - 5.5vh - 10px) !important;
-    }
 }
 
 html.colorize-new-wave-page [class*='Content_root'][class*='newVibe'] {
@@ -171,24 +160,24 @@ html.colorize-new-wave-page [class*='DefaultLayout_rootNewWave'] > :not(.bg-laye
 
 @keyframes backgroundMovement {
     0% {
-        background-position: 20% 20%;
-        background-size: 110%;
+        transform-origin: 20% 20%;
+        transform: scale(1.1);
     }
     25% {
-        background-position: 80% 20%;
-        background-size: 115%;
+        transform-origin: 80% 20%;
+        transform: scale(1.15);
     }
     50% {
-        background-position: 80% 80%;
-        background-size: 120%;
+        transform-origin: 80% 80%;
+        transform: scale(1.2);
     }
     75% {
-        background-position: 20% 80%;
-        background-size: 115%;
+        transform-origin: 20% 80%;
+        transform: scale(1.15);
     }
     100% {
-        background-position: 20% 20%;
-        background-size: 110%;
+        transform-origin: 20% 20%;
+        transform: scale(1.1);
     }
 }
 
@@ -232,17 +221,19 @@ html.colorize-new-wave-page [class*='DefaultLayout_rootNewWave'] > :not(.bg-laye
     background-color: transparent !important;
 }
 
-.DefaultLayout_navbar_application_linux__ejlGn,
-.DefaultLayout_navbar_application_windows__3hDQ_,
-.Content_main__8_wIa,
+[class*='CommonLayout_root'] > aside[data-test-id='NAVBAR'],
+[class*='DefaultLayout_navbar_application_linux__'],
+[class*='DefaultLayout_navbar_application_windows__'],
+[class*='Content_main__'],
 .PlayerBarDesktopWithBackgroundProgressBar_root__bpmwN.PlayerBarDesktopWithBackgroundProgressBar_important__HzXrK {
     border: 1px solid var(--color-light-1) !important;
     box-shadow: 0 0 0 1px var(--color-light-1) inset;
     margin-block-start: 0;
-    border-radius: var(--ym-layout-border-radius);
+    border-radius: var(--colorize-wave-radius, var(--ym-layout-border-radius, 12px)) !important;
     margin-block-end: 10px;
 }
 
+html.colorize-borderless [class*='CommonLayout_root'] > aside[data-test-id='NAVBAR'],
 html.colorize-borderless [class*='DefaultLayout_navbar_application_linux__'],
 html.colorize-borderless [class*='DefaultLayout_navbar_application_windows__'],
 html.colorize-borderless [class*='Content_main__'],
@@ -338,10 +329,15 @@ html.colorize-bright-vibe-controls :is(button, [role='button']).colorize-vibe-co
 }
 
 .TrackModal_root__QrFg6,
-.PulseSync_castPopover,
-.s7_MO4NdsYs7nPQALD8W {
+.PulseSync_castPopover {
     background-color: color-mix(in srgb, var(--ym-background-color-secondary-enabled-blur) 65%, transparent);
     backdrop-filter: blur(28px);
+}
+
+.s7_MO4NdsYs7nPQALD8W,
+[class*='BaseNotification_root__'] {
+    background-color: color-mix(in srgb, var(--ym-background-color-secondary-enabled-blur) 65%, transparent) !important;
+    backdrop-filter: blur(28px) !important;
 }
 
 .SHvrm0VRiLVwGqJJjNO8:before {
@@ -357,9 +353,13 @@ html.colorize-bright-vibe-controls :is(button, [role='button']).colorize-vibe-co
 [class*='VibeAnimation_exit__'] {
     opacity: 0 !important;
 }
-.MsLY_qiKofQrwKAr98EC:after
-{
-    background: linear-gradient(1turn,  var(--ym-background-color-secondary-enabled-blur, var(--ym-background-color-primary-enabled-content)) 0, hsla(0, 0%, 5%, 0) 100%)
+[class*='TrackModalLyrics_lyrics__'] {
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+
+[class*='TrackModalLyrics_lyrics__'] .MsLY_qiKofQrwKAr98EC:after,
+[class*='TrackModalLyrics_lyrics__'].MsLY_qiKofQrwKAr98EC:after {
+    background: none !important;
 }
 
 [class*='StickyHeader_container__'][class*='SearchPage_skeletonStickyHeader__'][class*='SearchPage_important__'] {
@@ -394,7 +394,7 @@ html.colorize-bright-vibe-controls :is(button, [role='button']).colorize-vibe-co
 }
 
 :is(button, [role='button']):is(:disabled, [disabled], [aria-disabled='true']) {
-    color: var(--ym-controls-color-secondary-text-disabled) !important;
+    color: var(--color-dark-5) !important;
 }
 
 /* ===================================  SVG  ========================== */
@@ -407,7 +407,7 @@ html.colorize-bright-vibe-controls :is(button, [role='button']).colorize-vibe-co
 }
 
 :is(button, [role='button']):is(:disabled, [disabled], [aria-disabled='true']) :is(svg, use, path) {
-    color: var(--ym-controls-color-secondary-default-enabled) !important;
+    color: var(--color-dark-5) !important;
     fill: currentColor !important;
 }
 

@@ -69,15 +69,37 @@ async function sync() {
     }
     await fs.mkdir(targetRoot, { recursive: true })
     for (const { config, source } of packages) {
-        const target = path.join(targetRoot, config.directoryName)
+        let directoryName = config.directoryName
+        if (!await readOptional(path.join(targetRoot, directoryName, 'metadata.json'))) {
+            const matches = []
+            for (const entry of await fs.readdir(targetRoot, { withFileTypes: true })) {
+                if (!entry.isDirectory() || entry.name.startsWith('.')) continue
+                const raw = await readOptional(path.join(targetRoot, entry.name, 'metadata.json'))
+                if (!raw) continue
+                try { if (JSON.parse(raw).id === config.id) matches.push(entry.name) } catch {}
+            }
+            if (matches.length > 1) throw new Error(`Multiple installations of ${config.name}: ${matches.join(', ')}`)
+            if (matches.length === 1) directoryName = matches[0]
+        }
+        const target = path.join(targetRoot, directoryName)
         const previous = await readOptional(path.join(target, 'metadata.json'))
         if (previous && JSON.parse(previous).id !== config.id) throw new Error(`Different addon at ${target}`)
         const staging = await fs.mkdtemp(path.join(targetRoot, `.colorize-stage-${config.directoryName}-`))
         let backup
         try {
             await fs.cp(source, staging, { recursive: true })
-            const settings = await readOptional(path.join(target, 'pulsesync.settings.json'))
-            if (settings) await fs.writeFile(path.join(staging, 'pulsesync.settings.json'), settings)
+            if (previous) {
+                const installed = JSON.parse(previous)
+                const file = path.join(staging, 'metadata.json')
+                const metadata = JSON.parse(await fs.readFile(file, 'utf8'))
+                for (const key of ['fromPext', 'installSource', 'storeReleaseChannel', 'storeAddonId']) {
+                    if (installed[key] !== undefined) metadata[key] = installed[key]
+                }
+                // These bytes now come from this local build, not the signed store release.
+                metadata.installSource = 'local'
+                metadata.fromPext = false
+                await fs.writeFile(file, JSON.stringify(metadata, null, 4) + '\n')
+            }
             try {
                 await fs.access(target)
                 const backupRoot = path.join(targetRoot, '.colorize-backups')
@@ -88,6 +110,14 @@ async function sync() {
             try { await fs.rename(staging, target) }
             catch (error) { if (backup) await fs.rename(backup, target); throw error }
             console.log(`Installed ${config.name}: ${target}`)
+            if (config.type === 'web-addon') {
+                try {
+                    const url = new URL('/dev/addons/reload', process.env.PULSESYNC_CLIENT_URL || 'http://127.0.0.1:2007')
+                    url.searchParams.set('directory', directoryName)
+                    const response = await fetch(url, { method: 'POST', headers: { 'X-PulseSync-Addon-Dev': '1' }, signal: AbortSignal.timeout(2000) })
+                    console.log('PulseSync reload:', response.status, await response.text())
+                } catch (error) { console.log('PulseSync reload unavailable:', error.message) }
+            }
         } finally {
             await fs.rm(staging, { recursive: true, force: true })
         }
